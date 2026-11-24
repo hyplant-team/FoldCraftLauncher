@@ -21,9 +21,11 @@ import android.content.Context;
 import android.util.Log;
 
 import com.mio.data.Renderer;
+import com.mio.device.VulkanCheckManager;
 import com.mio.manager.RendererManager;
 import com.mio.util.LauncherUtilKt;
 import com.tungsten.fcl.R;
+import com.tungsten.fcl.setting.VersionSetting;
 import com.tungsten.fcl.util.RuntimeUtils;
 import com.tungsten.fclauncher.bridge.FCLBridge;
 import com.tungsten.fcl.FCLApp;
@@ -47,8 +49,11 @@ import java.util.logging.Level;
 
 public final class FCLGameLauncher extends DefaultLauncher {
 
-    public FCLGameLauncher(Context context, GameRepository repository, Version version, AuthInfo authInfo, LaunchOptions options) {
+    private final VersionSetting setting;
+
+    public FCLGameLauncher(Context context, GameRepository repository, Version version, AuthInfo authInfo, LaunchOptions options, VersionSetting setting) {
         super(context, repository, version, authInfo, options);
+        this.setting = setting;
     }
 
     @Override
