@@ -25,6 +25,10 @@ public class FCLPath {
     public static String DK_BACKGROUND_PATH;
     public static String LIVE_BACKGROUND_PATH;
     public static String SKIN_DIR;
+    /**
+     * FFmpeg 插件命令目录：内含指向插件可执行文件的标准命令名符号链接
+     */
+    public static String FFMPEG_BIN_DIR;
 
     public static String RUNTIME_DIR;
     public static String JAVA_PATH;
@@ -62,6 +66,7 @@ public class FCLPath {
         DK_BACKGROUND_PATH = BACKGROUND_DIR + "/dk.png";
         LIVE_BACKGROUND_PATH = BACKGROUND_DIR + "/live.mp4";
         SKIN_DIR = FILES_DIR + "/skin";
+        FFMPEG_BIN_DIR = FILES_DIR + "/ffmpeg_bin";
 
         RUNTIME_DIR = context.getDir("runtime", 0).getAbsolutePath();
         JAVA_PATH = RUNTIME_DIR + "/java";
@@ -98,6 +103,7 @@ public class FCLPath {
         init(PLUGIN_DIR);
         init(BACKGROUND_DIR);
         init(SKIN_DIR);
+        init(FFMPEG_BIN_DIR);
         init(RUNTIME_DIR);
         init(JAVA_PATH);
         init(JAVA_8_PATH);
