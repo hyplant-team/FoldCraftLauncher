@@ -1,5 +1,73 @@
 # Changelog
 
+## [1.3.5.1] - 2026-12-07
+
+### 中文
+
+#### ✨ 新功能
+
+1. **摇杆上滑疾跑 (#2035)**：方向控件编辑页（`EditDirectionDetails` / `view_edit_direction_event.xml`）新增「上滑疾跑（仅摇杆样式）」开关、疾跑阈值滑块（10%~100%，默认 80%）与疾跑键值选择（默认左 Ctrl）。`DirectionEventData` 新增 `swipeSprint` / `sprintThreshold` / `sprintKeycode` 三个字段，接入 `clone()`、`toJson` 与 `fromJson`，旧布局缺少这些字段时回退默认值。`ControlDirection.setRockerPosition` 每次推杆都按「触点位移 / 最大位移 × 100」算出比例，`updateSwipeSprint` 在推杆方向为 `DIRECTION_UP` 且比例达到阈值时触发；触发后阈值下探 10%（不低于死区）形成滞回带，避免临界位置反复按下 / 释放；只有状态真正变化时才经 `menu.getInput().sendKeyEvent` 发送按键。杆体回中、死区判定与释放全部方向时都会复位疾跑键，前进锁保持触发时的疾跑状态。
+2. **微软账户皮肤管理页披风预览图**：披风列表由纯文字 `FCLButton` 改为 inflate `item_account_cape.xml` 的卡片（`FCLImageView` 预览、名称与「选中」标记），选中项经 `applySelectableItemStyle` 高亮。新增 `fetchCapeTexture` 以 8 秒超时下载披风贴图并缓存进 `ConcurrentHashMap`，列表缩略图与激活后的 3D 预览共用同一份位图；`cropCapeFront` 按标准 64×32 贴图的 (1,1) 起点、10×16 区域截取正面，非标准尺寸按比例换算。缩略图以 `BitmapDrawable` 并关闭 `isFilterBitmap` 显示，避免像素画放大发虚；文字颜色取 `ThemeEngine.getSystemAutoTint`，状态文字叠加 60% 透明度。
+
+#### ⚡ 优化
+
+1. **控制器仓库迁移至 WebP 瘦身镜像**：数据源从 `FCL-Controllers` 换为 `FCL-Controllers-Slim`（`ControllerRepoPage.CONTROLLER_GITHUB` 指向 GitHub raw，CNB 镜像由 `repo.miawa.cn/fcl_controllers/` 改为 `https://cnb.cool/fcl-mirror/FCL-Controllers/-/git/raw/main/`）。列表图标、下载页图标与截图改为 `icon.webp` / `NN.webp`；`ControllerUploadPage` 新增 `convertToWebp`，先用 `inJustDecodeBounds` 预读尺寸、以 2 的幂 `inSampleSize` 预降采样，再按长边缩放（图标 512、截图 2048）并以质量 80 编码，Android 11 起用 `WEBP_LOSSY`。
+
+#### 🐛 修复
+
+1. **加载超大模组版本列表时写缓存 OOM 崩溃 (#2075)**：`RemoteModCache.store` 此前先 `GSON.toJson` 生成整份 JSON 字符串，之后才比较单条上限（2MB），超大条目在被丢弃前已付出完整字符串与 StringBuilder 扩容副本的内存代价；`OutOfMemoryError` 属于 `Error`，绕过 `getOrFetch` 的 `catch (Exception)`，直接让启动器崩溃。现改为把结果直接序列化进限长 `BoundedWriter`，累计长度超过上限即抛 `EntryTooLargeException` 中止序列化，Gson 包装成 `JsonIOException` 后识别 cause、记录日志并跳过该条目，不再生成完整字符串；负缓存路径不变。
+2. **切换 UI 缩放或语言后打开下载页模组页签崩溃 (#2065)**：下载页搜索状态挂在 Activity 作用域的 `DownloadSearchViewModel`，Activity 因配置变化重建时 ViewModel 保留，其中的列表 adapter 仍引用已销毁的旧 Activity 和页面视图，新页面恢复搜索结果复用它，Glide 加载图标时抛 `You cannot start a load for a destroyed activity`。`DownloadSearchViewModel` 新增 `releaseAdapters()`（遍历各模式状态清空 adapter），`MainActivity.onDestroy` 在 `isChangingConfigurations` 时调用；`DownloadPage` 的搜索回调在宿主 `isDestroyed()` / `isFinishing()` 时只保存结果与页数（失败时记录失败状态），不再创建 adapter 或驱动旧页面视图，搜索结果本身仍跨重建保留。
+3. **26.4-pre-3 启动找不到 JNA natives**：26.4-pre-3 起 Mojang 改用自编译的 JNA，依赖版本号为 `5.19.1-mojang`，`LauncherHelper` 直接拿该字符串当版本号去匹配内置 natives，路径对不上导致启动失败。现解析 `net.java.dev.jna:jna:` 依赖时用 `substringBefore('-')` 去掉后缀，按上游 `5.19.1` 加载（其 Android 端 so 与上游一致）。
+
+### English
+
+#### ✨ New Features
+
+1. **Swipe sprint on the direction rocker (#2035)**: The direction control editor (`EditDirectionDetails` / `view_edit_direction_event.xml`) gained a "Swipe Sprint (Only for rocker style)" toggle, a sprint threshold slider (10%~100%, default 80%) and a sprint keycode picker (left Ctrl by default). `DirectionEventData` gained `swipeSprint` / `sprintThreshold` / `sprintKeycode`, wired into `clone()`, `toJson` and `fromJson`, with missing fields in older layouts falling back to the defaults. `ControlDirection.setRockerPosition` computes the push ratio as "touch displacement / max displacement x 100" on every move, and `updateSwipeSprint` triggers when the push direction is `DIRECTION_UP` and the ratio reaches the threshold; once active the threshold drops by 10% (but not below the dead zone) to form a hysteresis band, so a position on the edge does not press and release the key repeatedly, and the key is only sent through `menu.getInput().sendKeyEvent` when the state actually changes. Centering the rocker, falling into the dead zone and releasing all directions reset the sprint key, while the forward lock keeps the sprint state it was triggered with.
+2. **Cape previews in the Microsoft account skin page**: The cape list changed from text-only `FCLButton`s to cards inflated from `item_account_cape.xml` (an `FCLImageView` preview, the name and the Active marker), with the selected item highlighted through `applySelectableItemStyle`. A new `fetchCapeTexture` downloads the cape texture with an 8-second timeout and caches it in a `ConcurrentHashMap`, shared by the list thumbnails and the 3D preview after activation; `cropCapeFront` crops the front side from (1,1) with a size of 10x16 on the standard 64x32 texture, scaled proportionally for non-standard sizes. Thumbnails are shown through a `BitmapDrawable` with `isFilterBitmap` disabled so the pixel art does not blur when enlarged; text color comes from `ThemeEngine.getSystemAutoTint` and the state text is drawn at 60% alpha.
+
+#### ⚡ Improvements
+
+1. **Controller repository moved to WebP slimming mirrors**: The data source changed from `FCL-Controllers` to `FCL-Controllers-Slim` (`ControllerRepoPage.CONTROLLER_GITHUB` now points to GitHub raw, and the CNB mirror changed from `repo.miawa.cn/fcl_controllers/` to `https://cnb.cool/fcl-mirror/FCL-Controllers/-/git/raw/main/`). List icons, download page icons and screenshots now use `icon.webp` / `NN.webp`; `ControllerUploadPage` gained `convertToWebp`, which reads the size with `inJustDecodeBounds`, pre-downsamples with a power-of-two `inSampleSize`, scales to the longest-side cap (512 for icons, 2048 for screenshots) and encodes at quality 80, using `WEBP_LOSSY` on Android 11 and above.
+
+#### 🐛 Bug Fixes
+
+1. **OOM crash when caching a huge mod version list (#2075)**: `RemoteModCache.store` used to run `GSON.toJson` to build the whole JSON string first and only then compare it against the per-entry cap (2MB), so an oversized entry already paid for the complete string plus the StringBuilder's grown copy before being dropped; `OutOfMemoryError` is an `Error` and bypassed the `catch (Exception)` in `getOrFetch`, crashing the launcher directly. The result is now serialized straight into a length-limited `BoundedWriter`, which throws `EntryTooLargeException` to abort serialization once the accumulated length exceeds the cap; Gson wraps it into `JsonIOException`, whose cause is recognized so the entry is logged and skipped without ever building the full string. The negative-cache path is unchanged.
+2. **Crash opening the download page mod tab after changing the UI scale or language (#2065)**: The download page search state lives in the Activity-scoped `DownloadSearchViewModel`; when the Activity is recreated for a configuration change the ViewModel survives, and its cached list adapter still referenced the destroyed Activity and its page views, so a new page restoring the search results reused it and Glide threw `You cannot start a load for a destroyed activity` while loading icons. `DownloadSearchViewModel` gained `releaseAdapters()` (clearing the adapter of every mode's state), called from `MainActivity.onDestroy` when `isChangingConfigurations`; the `DownloadPage` search callback now, when the host is `isDestroyed()` / `isFinishing()`, only stores the results and page count (recording the failure state on error) instead of creating an adapter or driving the old page views. The search results themselves still survive the recreation.
+3. **26.4-pre-3 failing to find the JNA natives at launch**: Since 26.4-pre-3 Mojang ships its own JNA build with the dependency version `5.19.1-mojang`, and `LauncherHelper` used that string as the version to match the bundled natives, so the path did not exist and the launch failed. Parsing `net.java.dev.jna:jna:` now strips the suffix with `substringBefore('-')` and loads upstream `5.19.1`, whose Android shared objects are identical to upstream.
+
+## [1.3.5.0] - 2026-12-02
+
+### 中文
+
+#### ✨ 新功能
+
+1. **新增 UI 缩放设置 (#2041)**：启动器设置新增「UI 缩放」档位，提供 75% / 100% / 125% / 150% / 175% / 200% 六档。新增 `com.tungsten.fcllibrary.util.UiScale`（`SCALES` 为上述六档，当前档位存于 SharedPreferences `"launcher"` 的 `uiScale`，默认 100）：`wrap(context)` 在非 100% 时复制 `Configuration` 并把 `densityDpi` 按档位比例放大（`createConfigurationContext`），界面内全部 dp/sp 尺寸随之等比缩放；默认 100% 时原样返回、不包装，未调整过设置的设备保持系统原生显示效果。`FCLActivity.attachBaseContext` 改为 `UiScale.wrap(LocaleUtils.setLanguage(base))`，与语言切换共用同一条 context 包装链；`LauncherSettingPage` 切换档位后调用 `getActivity().recreate()` 立即生效。`positionOf` 对未知档位回退到 100% 档，并修正了钳制逻辑误伤第一档、选 75% 后设置页回显为 100% 的问题。
+
+#### ⚡ 优化
+
+1. **控制布局加载与启动扫描速度 (#2031)**：`Controllers` 的布局列表此前注册了元素 extractor（`observableArrayList(controller -> new Observable[]{controller})`），任意布局的任意属性变化都会触发全量保存——把列表内所有布局（包括按键数据尚未加载的轻量对象）完整解析后逐个写盘，因此启动和切换布局时随布局总数线性变慢。现改为不注册元素监听的普通 `ObservableList`，失效只由增删元素触发：新增的 `onControllersChanged` 只对新增布局调用自身 `saveToDisk()`，删除布局交给 `cleanupOrphanControllers` 把磁盘上不在内存列表的 json 改名 `.bak` 保留。新增 `LayoutMetadataScanner` 按字节扫描布局文件：跳过 UTF-8 BOM，按括号深度整体跳过 `viewData` 而不逐 token 解析，仅当布局 id 命中目标时才截取原文交给 `ControlViewGroup.ViewData.Serializer`；`buttonStyles` / `directionStyles` 同样只保留原文，由 `Controller.parseLightweight0` 解析并注册样式。`parseLightweight` 与 `loadViewGroupData` 由此不再遍历整份文件，加载耗时不再随布局内按键数量增长。`controllerVersion` 未声明时的哨兵值由 `Constants.CONTROLLER_VERSION` 改为 `Integer.MIN_VALUE`，显式声明的负值按原值保留交由版本校验处理。组复制 / 新建 / 改名 / 删除 / 上下移动（`GameMenu`、`ViewGroupAdapter`、`ViewGroupDialog`）与 `Controller.upgrade()` 补充显式落盘，不再依赖已移除的列表兜底链；新增 `LayoutMetadataScannerTest` 覆盖扫描行为。
+
+#### 🐛 修复
+
+1. **打开快捷输入等启动器弹窗触发游戏暂停 (#2051)**：`JVMActivity.onWindowFocusChanged` 此前把窗口焦点原样经 `notifySdlWindowFocus` 转发给 SDL，而快捷输入、发送键值等启动器弹窗会短暂抢走窗口焦点，游戏据此进入「失去焦点时暂停」弹出暂停菜单。现 SDL 焦点改为跟随活动的前后台状态：新增 `sdlWindowFocused` 字段记录上次状态，`onWindowFocusChanged` 仅在重新获得焦点时转发获焦，`onPause` / `onResume` 分别转发失焦 / 获焦，`setSdlWindowFocus` 对重复状态去重，且仅在 `SdlBridge.getSdlEnabled()` 开启时调用 `SDLActivity.nativeFocusChanged`。
+2. **控件下载页截图被拉伸裁剪 (#2044)**：截图此前直接以 `ImageView` 作为 ListView 的 item 并 `override(Target.SIZE_ORIGINAL)` 按原图尺寸加载，2400x1080 等大图会把 item 撑到原始高度、与列表布局错位并被裁剪。新增 `item_controller_screenshot.xml`（`match_parent` 宽、`wrap_content` 高，`adjustViewBounds` + `fitCenter`），`ControllerScreenshotAdapter` 改为 inflate 该布局并以 tag 复用 `ImageView`；Glide 解码上限设为 1280 并显式指定 `DownsampleStrategy.FIT_CENTER`——默认的 `CENTER_OUTSIDE` 策略在放大系数大于 1 时不会降采样，反而把 2400x1080 放大到约 2844x1280，加上 FIT_CENTER 后实际解码为 1280x576，解码上限与内存优化才真正生效。
+
+### English
+
+#### ✨ New Features
+
+1. **New UI Scale setting (#2041)**: Launcher settings gained a "UI Scale" option with six levels: 75% / 100% / 125% / 150% / 175% / 200%. The new `com.tungsten.fcllibrary.util.UiScale` object stores the level in SharedPreferences `"launcher"` under `uiScale` (default 100); `wrap(context)` copies the `Configuration` and scales `densityDpi` by the level ratio (`createConfigurationContext`) whenever it is not 100%, so every dp/sp dimension scales proportionally, while the default 100% returns the context untouched so devices that never changed the setting keep the system-native display. `FCLActivity.attachBaseContext` now runs `UiScale.wrap(LocaleUtils.setLanguage(base))`, sharing the same context-wrapping chain as language switching; `LauncherSettingPage` calls `getActivity().recreate()` right after a change so it applies immediately. `positionOf` falls back to the 100% level for unknown values, and its clamp no longer treats the first level specially, fixing the setting page showing 100% after 75% was chosen.
+
+#### ⚡ Improvements
+
+1. **Control layout loading and startup scanning speed (#2031)**: The layout list in `Controllers` used to register an element extractor (`observableArrayList(controller -> new Observable[]{controller})`), so any property change of any layout triggered a full save that parsed every layout in the list (including lightweight objects whose key data was never loaded) and wrote each one back to disk, making startup and layout switching scale linearly with the number of layouts. It is now a plain `ObservableList` without element listeners, so invalidation only comes from element additions and removals: the new `onControllersChanged` saves only the newly added layout through its own `saveToDisk()`, and removals are handled by `cleanupOrphanControllers`, which renames json files on disk that are no longer in the list to `.bak`. The new `LayoutMetadataScanner` scans layout files byte by byte: it skips a UTF-8 BOM, skips `viewData` wholesale by bracket depth instead of parsing it token by token, and hands the raw slice to `ControlViewGroup.ViewData.Serializer` only when the target layout id matches; `buttonStyles` / `directionStyles` are likewise kept raw and parsed and registered by `Controller.parseLightweight0`. `parseLightweight` and `loadViewGroupData` therefore no longer walk the whole file, and loading time no longer grows with the number of keys inside a layout. The sentinel for an undeclared `controllerVersion` changed from `Constants.CONTROLLER_VERSION` to `Integer.MIN_VALUE`, and explicitly declared negative values are kept as-is for version validation. Group copy / create / rename / delete / move up or down (`GameMenu`, `ViewGroupAdapter`, `ViewGroupDialog`) and `Controller.upgrade()` now save explicitly instead of relying on the removed list fallback; a new `LayoutMetadataScannerTest` covers the scanner.
+
+#### 🐛 Bug Fixes
+
+1. **Opening launcher dialogs such as quick input pausing the game (#2051)**: `JVMActivity.onWindowFocusChanged` used to forward the window focus to SDL through `notifySdlWindowFocus` unchanged, and launcher dialogs such as quick input or send key briefly steal window focus, so the game took the focus loss as a pause trigger and opened the pause menu. SDL focus now follows the activity's foreground state instead: a new `sdlWindowFocused` field tracks the last state, `onWindowFocusChanged` forwards only a regained focus, `onPause` / `onResume` forward loss / gain respectively, `setSdlWindowFocus` ignores duplicate states, and `SDLActivity.nativeFocusChanged` is only called when `SdlBridge.getSdlEnabled()` is on.
+2. **Screenshots stretched and cropped on the controller download page (#2044)**: The download page used a bare `ImageView` as the ListView item and loaded at `override(Target.SIZE_ORIGINAL)`, so large screenshots such as 2400x1080 stretched the item to the original height, misaligning it with the list and cropping it. A new `item_controller_screenshot.xml` (`match_parent` width, `wrap_content` height, `adjustViewBounds` and `fitCenter`) is inflated by `ControllerScreenshotAdapter` and its `ImageView` is reused through the view tag; Glide decoding is capped at 1280 with an explicit `DownsampleStrategy.FIT_CENTER`, because the default `CENTER_OUTSIDE` strategy does not downsample when the scale factor is above 1 and actually enlarged the 2400x1080 image to about 2844x1280, whereas FIT_CENTER produces 1280x576 and makes the cap and memory savings effective.
+
 ## [1.3.4.9] - 2026-11-27
 
 ### 中文

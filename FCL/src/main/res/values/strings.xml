@@ -447,6 +447,9 @@
     <string name="edit_direction_event_dead_zone">Dead Zone</string>
     <string name="edit_direction_event_can_lock">Forward Lock</string>
     <string name="edit_direction_event_lock_threshold">Lock Threshold</string>
+    <string name="edit_direction_event_swipe_sprint">Swipe Sprint (Only for rocker style)</string>
+    <string name="edit_direction_event_sprint_threshold">Sprint Threshold</string>
+    <string name="edit_direction_event_sprint_keycode">Sprint Keycode</string>
     <string name="edit_direction_event_follow_fix">Fixed</string>
     <string name="edit_direction_event_follow_center">Center Follows Finger</string>
     <string name="edit_direction_event_follow_always">All Parts Follow Finger</string>
@@ -1203,6 +1206,8 @@
     <string name="settings_launcher_mod_cache_cleared">Mod cache cleared</string>
     <string name="settings_launcher_language">Language</string>
     <string name="settings_launcher_language_desc">Switch the launcher UI language. Some languages require a restart.</string>
+    <string name="settings_launcher_ui_scale">UI Scale</string>
+    <string name="settings_launcher_ui_scale_desc">Scale the launcher and in-game UI up or down.</string>
     <string name="settings_launcher_language_system">Use System Language</string>
     <string name="settings_launcher_language_english" translatable="false">English</string>
     <string name="settings_launcher_language_simplified_chinese" translatable="false">简体中文</string>
