@@ -1,15 +1,1 @@
-{
-  "author": "SGDmanx3833",
-  "description": "本体更新优化了按键布局，更符合人类使用习惯",
-  "history": [
-    {
-      "versionCode": 1,
-      "versionName": "v0.1beta"
-    }
-  ],
-  "latest": {
-    "versionCode": 4,
-    "versionName": "v1.1.0"
-  },
-  "screenshot": 3
-}
+{"author":"SGDmanx3833","description":"本体更新优化了按键布局，更符合人类使用习惯","history":[{"versionCode":1,"versionName":"v0.1beta"}],"latest":{"versionCode":4,"versionName":"v1.1.0"},"screenshot":3}

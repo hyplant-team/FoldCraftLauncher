@@ -1,15 +1,1 @@
-{
-  "author": "墨北MovTery \u0026 刚们松弛",
-  "description": "1.0.1版本将原先的绝对值尺寸改为百分比尺寸，以提高设备兼容性",
-  "history": [
-    {
-      "versionCode": 1,
-      "versionName": "1.0.0"
-    }
-  ],
-  "latest": {
-    "versionCode": 2,
-    "versionName": "1.0.1"
-  },
-  "screenshot": 2
-}
+{"author":"墨北MovTery & 刚们松弛","description":"1.0.1版本将原先的绝对值尺寸改为百分比尺寸，以提高设备兼容性","history":[{"versionCode":1,"versionName":"1.0.0"}],"latest":{"versionCode":2,"versionName":"1.0.1"},"screenshot":2}

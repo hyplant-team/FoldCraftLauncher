@@ -1,15 +1,1 @@
-{
-  "author": "小明哥",
-  "description": "MING PE UI Powered by Fold Craft Launcher",
-  "history": [
-    {
-    "versionCode": 8,
-    "versionName": "v6.200.25715"
-    }
-  ],
-  "latest": {
-    "versionCode": 10,
-    "versionName": "v10.0.101.0"
-  },
-  "screenshot": 14
-}
+{"author":"小明哥","description":"MING PE UI Powered by Fold Craft Launcher","history":[{"versionCode":8,"versionName":"v6.200.25715"}],"latest":{"versionCode":10,"versionName":"v10.0.101.0"},"screenshot":14}

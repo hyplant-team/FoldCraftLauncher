@@ -1,12 +1,1 @@
-{
-  "categories": [
-    1
-  ],
-  "device": [
-    0
-  ],
-  "id": "da4e5cdb",
-  "introduction": "模拟手柄按键",
-  "lang": "all",
-  "name": "PTS-Analog handle"
-}
+{"categories":[1],"device":[0],"id":"da4e5cdb","introduction":"模拟手柄按键","lang":"all","name":"PTS-Analog handle"}

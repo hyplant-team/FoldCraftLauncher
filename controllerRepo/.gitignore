@@ -1,5 +1,2 @@
-/keys
-/.idea
-keep
-*.gif
-*.jpg
+__pycache__/
+*.pyc

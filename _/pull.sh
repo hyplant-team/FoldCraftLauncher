@@ -14,7 +14,7 @@ if [ -d "controllerRepo/.git_bak" ]; then
 else
     echo -e "\e[93m控制器仓库尚未初始化，请稍候...\e[0m"
     rm -rf controllerRepo
-    git clone "https://github.com/FCL-Team/FCL-Controllers.git" "controllerRepo"
+    git clone "https://github.com/FCL-Team/FCL-Controllers-Slim.git" "controllerRepo"
     if [ "$?" != "0" ]; then
         echo -e "\e[91m克隆官方仓库失败\e[0m"
     else
